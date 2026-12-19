@@ -3,7 +3,7 @@ import { fetchShipment } from "./js/api.js";
 import { getRecentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } from "./js/storage.js";
 import { toShipmentModel } from "./js/shipment.js";
 import { initThemeToggle } from "./js/theme.js";
-import { emptyView, loadingView, notFoundView, errorView, shipmentView, recentItemView } from "./js/views.js";
+import { emptyView, loadingView, notFoundView, errorView, shipmentView, recentItemView, applyLayoutVars } from "./js/views.js";
 
 const el = {
   form: document.querySelector("#search-form"),
@@ -81,6 +81,7 @@ async function track(awb) {
     }
     const model = toShipmentModel(shipment);
     el.result.innerHTML = shipmentView(model);
+    applyLayoutVars(el.result);
     document.title = `${model.status.word}: ${model.awb}`;
     addRecentSearch(awb, model.summary);
   } catch (error) {

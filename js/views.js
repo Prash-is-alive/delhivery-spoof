@@ -118,14 +118,14 @@ function journeyView({ stops, truckX }) {
     if (stop.state === "ahead" || stop.state === "destination") classes.push("stop--ahead");
     const isDestination = stop.state.startsWith("destination");
     return `
-      <li class="${classes.join(" ")}" style="--x:${stop.x}%; --i:${i}">
+      <li class="${classes.join(" ")}" data-x="${stop.x}" data-i="${i}">
         <span class="milestone ${isDestination ? "milestone--dest" : ""}" aria-hidden="true"></span>
         <span class="stop-label"><b>${esc(stop.name)}</b><span>${esc(stop.note)}</span></span>
       </li>`;
   }).join("");
 
   return `
-    <div class="track" style="--progress:${truckX / 100}">
+    <div class="track" data-progress="${truckX / 100}">
       <div class="road" role="img" aria-label="Route: ${esc(description)}">
         <div class="road-done"></div>
         <div class="truck-lane">${ICONS.truck}</div>
@@ -173,6 +173,18 @@ function detailsView(details) {
       </dd>
     </div>`).join("");
   return `<dl class="details">${rows}</dl>`;
+}
+
+// Inline style attributes are blocked by the Content Security Policy, so position
+// values travel as data attributes and are applied here through the CSSOM.
+export function applyLayoutVars(root) {
+  root.querySelectorAll("[data-x]").forEach((el) => {
+    el.style.setProperty("--x", `${Number(el.dataset.x)}%`);
+    el.style.setProperty("--i", Number(el.dataset.i));
+  });
+  root.querySelectorAll("[data-progress]").forEach((el) => {
+    el.style.setProperty("--progress", Number(el.dataset.progress));
+  });
 }
 
 export const shipmentView = (model) => `

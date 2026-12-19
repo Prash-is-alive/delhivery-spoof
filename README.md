@@ -35,6 +35,7 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no dependencies.
 └── proxy/
     ├── server.js         Local dev server + proxy (Node)
     ├── worker.js         Production proxy (Cloudflare Worker)
+    ├── rate-limiter.js   Per-IP request counter (Durable Object)
     └── wrangler.toml     Worker deploy settings
 ```
 
@@ -106,6 +107,12 @@ In [js/config.js](js/config.js), set `PROXY_URL` to your worker URL.
 | `DEFAULT_THEME` | `js/config.js` | Theme for first-time visitors (default `dark`) |
 | `ALLOWED_ORIGINS` | `proxy/worker.js` | Sites allowed to call the worker |
 | `PORT` | environment variable | Local server port (default 8787) |
+
+## Security
+
+- **Proxy abuse:** the worker only answers requests from `ALLOWED_ORIGINS`. Scripts can fake that header, so each visitor IP is also limited to 30 lookups a minute by a Durable Object counter. Change `RATE_LIMIT` in `proxy/worker.js` to adjust it.
+- **Content Security Policy:** it's set with a `<meta>` tag in `index.html`, because GitHub Pages can't send custom headers. If you edit the inline theme script, update its `sha256` hash in the policy, or browsers will block the script.
+- **Local server:** it listens on `127.0.0.1` only, serves only the site's files, and rejects requests with an unexpected `Host` header.
 
 ## Notes
 

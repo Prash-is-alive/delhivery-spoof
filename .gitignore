@@ -1,5 +1,22 @@
+# OS and editor
 .DS_Store
+.vscode/
+.idea/
+
+# Dependencies and logs
 node_modules/
-.wrangler/
-.dev.vars
 *.log
+
+# Secrets and local config
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+
+# Cloudflare Wrangler cache (contains account details)
+.wrangler/
+
+# Local AI assistant settings
+.claude/
+CLAUDE.local.md

@@ -1,3 +1,12 @@
 name = "parcel-tracker-proxy"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+
+# Per-IP request counter (30 lookups per minute, set in worker.js).
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]

@@ -6,7 +6,16 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = Number(process.env.PORT) || 8787;
+const HOST = "127.0.0.1";
 const SITE_ROOT = path.resolve(__dirname, "..");
+const ALLOWED_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+const PUBLIC_FILES = new Set(["index.html", "style.css", "script.js"]);
+const PUBLIC_DIRS = ["js/", "assets/"];
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
 const UPSTREAM_URL = "https://dlv-api.delhivery.com/v3/unified-tracking-new";
 const UPSTREAM_HEADERS = {
   Origin: "https://www.delhivery.com",
@@ -30,7 +39,7 @@ const CONTENT_TYPES = {
 };
 
 function sendJson(res, status, body) {
-  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...SECURITY_HEADERS });
   res.end(JSON.stringify(body));
 }
 
@@ -48,6 +57,7 @@ async function handleTrack(wbn, res) {
     res.writeHead(upstream.status, {
       "Content-Type": upstream.headers.get("content-type") || "application/json",
       "Cache-Control": "no-store",
+      ...SECURITY_HEADERS,
     });
     res.end(body);
   } catch (err) {
@@ -56,31 +66,46 @@ async function handleTrack(wbn, res) {
   }
 }
 
+function notFound(res) {
+  res.writeHead(404, { "Content-Type": "text/plain", ...SECURITY_HEADERS });
+  res.end("Not found");
+}
+
+function isPublic(relative) {
+  return PUBLIC_FILES.has(relative) || PUBLIC_DIRS.some((dir) => relative.startsWith(dir));
+}
+
 function serveStatic(pathname, res) {
-  const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
+  let relative;
+  try {
+    relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
+  } catch {
+    return notFound(res);
+  }
   const filePath = path.resolve(SITE_ROOT, relative);
   const isHidden = relative.split("/").some((part) => part.startsWith("."));
 
-  if (!filePath.startsWith(SITE_ROOT + path.sep) || isHidden) {
-    res.writeHead(404, { "Content-Type": "text/plain" });
-    return res.end("Not found");
+  if (!filePath.startsWith(SITE_ROOT + path.sep) || isHidden || !isPublic(relative)) {
+    return notFound(res);
   }
 
   fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(404, { "Content-Type": "text/plain" });
-      return res.end("Not found");
-    }
-    res.writeHead(200, { "Content-Type": CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream" });
+    if (err) return notFound(res);
+    res.writeHead(200, {
+      "Content-Type": CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream",
+      ...SECURITY_HEADERS,
+    });
     res.end(data);
   });
 }
 
 http
   .createServer((req, res) => {
+    // Blocks DNS-rebinding: a page on another domain pointed at 127.0.0.1 still sends its own Host.
+    if (!ALLOWED_HOSTS.has(req.headers.host)) return sendJson(res, 421, { message: "Unknown host." });
     const { pathname, searchParams } = new URL(req.url, `http://${req.headers.host}`);
     if (req.method !== "GET") return sendJson(res, 405, { message: "Method not allowed." });
     if (pathname === "/api/track") return handleTrack((searchParams.get("wbn") || "").trim(), res);
     serveStatic(pathname, res);
   })
-  .listen(PORT, () => console.log(`Parcel tracker running at http://localhost:${PORT}`));
+  .listen(PORT, HOST, () => console.log(`Parcel tracker running at http://localhost:${PORT}`));

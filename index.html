@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Track a parcel by waybill number: delivery date, current status and every scan along the way.">
   <meta name="theme-color" content="#161B1F">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SqO3tEPTJeIdvmeFop3V7uCfR+M6uhgKsRqpWsMbX+w='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://parcel-tracker-proxy.5zg2p96mc7.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Parcel tracker</title>
+  <!-- If you edit this inline script, update its sha256 hash in the Content-Security-Policy above. -->
   <script>
     // Apply the saved theme before first paint. Key must match THEME_KEY in js/config.js.
     try {
