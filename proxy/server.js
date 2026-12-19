@@ -1,0 +1,86 @@
+// Local development server: serves the site and proxies /api/track.
+// Usage: node proxy/server.js   (Node 18+, no dependencies)
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const PORT = Number(process.env.PORT) || 8787;
+const SITE_ROOT = path.resolve(__dirname, "..");
+const UPSTREAM_URL = "https://dlv-api.delhivery.com/v3/unified-tracking-new";
+const UPSTREAM_HEADERS = {
+  Origin: "https://www.delhivery.com",
+  Referer: "https://www.delhivery.com/",
+  Accept: "application/json, text/plain, */*",
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+};
+const AWB_PATTERN = /^\d{8,20}$/;
+
+const CONTENT_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+};
+
+function sendJson(res, status, body) {
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(body));
+}
+
+async function handleTrack(wbn, res) {
+  if (!AWB_PATTERN.test(wbn)) {
+    return sendJson(res, 400, { message: "Waybill numbers are 8 to 20 digits." });
+  }
+  try {
+    const upstream = await fetch(`${UPSTREAM_URL}?wbn=${encodeURIComponent(wbn)}`, {
+      headers: UPSTREAM_HEADERS,
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = await upstream.text();
+    console.log(`[track] ${wbn} -> ${upstream.status}`);
+    res.writeHead(upstream.status, {
+      "Content-Type": upstream.headers.get("content-type") || "application/json",
+      "Cache-Control": "no-store",
+    });
+    res.end(body);
+  } catch (err) {
+    console.error(`[track] ${wbn} failed: ${err.message}`);
+    sendJson(res, 502, { message: "Could not reach the tracking service." });
+  }
+}
+
+function serveStatic(pathname, res) {
+  const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
+  const filePath = path.resolve(SITE_ROOT, relative);
+  const isHidden = relative.split("/").some((part) => part.startsWith("."));
+
+  if (!filePath.startsWith(SITE_ROOT + path.sep) || isHidden) {
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    return res.end("Not found");
+  }
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      return res.end("Not found");
+    }
+    res.writeHead(200, { "Content-Type": CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream" });
+    res.end(data);
+  });
+}
+
+http
+  .createServer((req, res) => {
+    const { pathname, searchParams } = new URL(req.url, `http://${req.headers.host}`);
+    if (req.method !== "GET") return sendJson(res, 405, { message: "Method not allowed." });
+    if (pathname === "/api/track") return handleTrack((searchParams.get("wbn") || "").trim(), res);
+    serveStatic(pathname, res);
+  })
+  .listen(PORT, () => console.log(`Parcel tracker running at http://localhost:${PORT}`));
