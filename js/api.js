@@ -9,7 +9,7 @@ export class TrackingError extends Error {
   }
 }
 
-/** Resolves to { shipment, raw }; shipment is null when the waybill isn't found. */
+/** Resolves to { shipment }; shipment is null when the waybill isn't found. */
 export async function fetchShipment(awb, signal) {
   if (isProxyMissing) throw new TrackingError("config");
 
@@ -30,5 +30,5 @@ export async function fetchShipment(awb, signal) {
   if (!response.ok) throw new TrackingError("http", { status: response.status });
 
   const shipment = Array.isArray(body?.data) ? body.data[0] ?? null : null;
-  return { shipment, raw: body };
+  return { shipment };
 }

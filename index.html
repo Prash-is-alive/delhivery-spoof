@@ -1,31 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Track a parcel by waybill number: delivery date, current status and every scan along the way.">
-  <meta name="theme-color" content="#0F5E45">
+  <meta name="theme-color" content="#161B1F">
   <title>Parcel tracker</title>
+  <script>
+    // Apply the saved theme before first paint. Key must match THEME_KEY in js/config.js.
+    try {
+      if (localStorage.getItem("parcel-tracker.theme") === "light") document.documentElement.dataset.theme = "light";
+    } catch {}
+  </script>
 
   <link rel="icon" href="assets/images/milestone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="script.js"></script>
 </head>
 <body>
   <div class="page">
     <header class="masthead">
-      <img src="assets/images/milestone.svg" alt="" width="18" height="24">
-      Parcel tracker
+      <span class="brand">
+        <img src="assets/images/milestone.svg" alt="" width="18" height="24">
+        Parcel tracker
+      </span>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      </button>
     </header>
 
     <form class="search" id="search-form" novalidate>
       <label for="awb-input" class="visually-hidden">Waybill number</label>
       <input id="awb-input" name="awb" inputmode="numeric" autocomplete="off" spellcheck="false"
              placeholder="Waybill number" aria-describedby="awb-hint">
-      <button class="btn-primary" type="submit" id="search-submit">Track</button>
+      <button class="btn btn--primary" type="submit" id="search-submit">Track</button>
     </form>
     <p class="field-hint" id="awb-hint" aria-live="polite"></p>
 
@@ -38,10 +50,14 @@
     </section>
 
     <main class="result" id="result" aria-live="polite"></main>
+
+    <footer class="footer">
+      <p>An unofficial tracker for Delhivery shipments. Recent searches and your theme stay in this browser.</p>
+    </footer>
   </div>
 
   <noscript>
-    <p class="page">This tracker needs JavaScript to look up shipments.</p>
+    <p class="noscript">This tracker needs JavaScript to look up shipments.</p>
   </noscript>
 </body>
 </html>

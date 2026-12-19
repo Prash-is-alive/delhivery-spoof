@@ -113,15 +113,15 @@ function buildJourney(shipment, scans, delivered) {
 function buildHeadline(status, eta) {
   if (status.code === "DELIVERED") {
     const at = status.updatedAt;
-    return { kicker: "Delivered", date: at ? shortDate(at) : "Delivered", slot: at ? `at ${clockTime(at)}` : "" };
+    return { title: at ? `Delivered ${shortDate(at)}` : "Delivered", slot: at ? `At ${clockTime(at)}` : "" };
   }
   if (status.tone === "alert") {
-    return { kicker: status.word, date: eta?.label || "Date to be confirmed", slot: eta ? "was the expected date" : "" };
+    return { title: status.word, slot: eta ? `Was due ${eta.label}` : "" };
   }
   if (eta) {
-    return { kicker: "Arriving", date: eta.label, slot: eta.slot ? `in the ${lower(eta.slot)}` : "" };
+    return { title: `Arrives ${eta.label}`, slot: eta.slot ? `In the ${lower(eta.slot)}` : "" };
   }
-  return { kicker: status.word, date: "Date to be confirmed", slot: "" };
+  return { title: status.word, slot: "Delivery date not confirmed yet" };
 }
 
 function buildDetails(shipment, status, delivered) {

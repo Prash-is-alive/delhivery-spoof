@@ -2,6 +2,7 @@ import { AWB_PATTERN } from "./js/config.js";
 import { fetchShipment } from "./js/api.js";
 import { getRecentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } from "./js/storage.js";
 import { toShipmentModel } from "./js/shipment.js";
+import { initThemeToggle } from "./js/theme.js";
 import { emptyView, loadingView, notFoundView, errorView, shipmentView, recentItemView } from "./js/views.js";
 
 const el = {
@@ -12,6 +13,7 @@ const el = {
   recent: document.querySelector("#recent"),
   recentList: document.querySelector("#recent-list"),
   clearRecent: document.querySelector("#recent-clear"),
+  themeToggle: document.querySelector("#theme-toggle"),
   result: document.querySelector("#result"),
 };
 
@@ -71,13 +73,13 @@ async function track(awb) {
   el.result.innerHTML = loadingView(awb);
 
   try {
-    const { shipment, raw } = await fetchShipment(awb, state.request.signal);
+    const { shipment } = await fetchShipment(awb, state.request.signal);
     if (!shipment) {
       el.result.innerHTML = notFoundView(awb);
       return;
     }
     const model = toShipmentModel(shipment);
-    el.result.innerHTML = shipmentView(model, raw);
+    el.result.innerHTML = shipmentView(model);
     document.title = `${model.status.word}: ${model.awb}`;
     addRecentSearch(awb, model.summary);
   } catch (error) {
@@ -150,6 +152,7 @@ el.result.addEventListener("click", (event) => {
 });
 
 function init() {
+  initThemeToggle(el.themeToggle);
   renderRecentSearches();
   const awbFromUrl = new URLSearchParams(location.search).get("awb");
   if (awbFromUrl && AWB_PATTERN.test(awbFromUrl)) {

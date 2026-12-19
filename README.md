@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no dependencies.
 - Timeline of every scan, newest first
 - Shipment details with a one-click copy for the waybill number
 - Recent searches saved in your browser (localStorage); remove one or clear them all
+- Dark mode by default, with a toggle that remembers your choice
 - Shareable links: `?awb=<number>` opens a shipment directly
 - Mobile-first, keyboard accessible, and respects reduced-motion settings
 
@@ -27,6 +28,7 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no dependencies.
 │   ├── shipment.js       Turns the API response into display data
 │   ├── views.js          Builds the HTML for each screen state
 │   ├── storage.js        Recent searches in localStorage
+│   ├── theme.js          Dark/light mode toggle
 │   └── format.js         Text and date helpers
 ├── assets/
 │   └── images/           Icons and images
@@ -101,10 +103,11 @@ In [js/config.js](js/config.js), set `PROXY_URL` to your worker URL.
 |---|---|---|
 | `PROXY_URL` | `js/config.js` | Worker URL used outside localhost |
 | `RECENT_SEARCHES_MAX` | `js/config.js` | How many recent searches to keep (default 8) |
+| `DEFAULT_THEME` | `js/config.js` | Theme for first-time visitors (default `dark`) |
 | `ALLOWED_ORIGINS` | `proxy/worker.js` | Sites allowed to call the worker |
 | `PORT` | environment variable | Local server port (default 8787) |
 
 ## Notes
 
 - This is an unofficial personal project and isn't affiliated with Delhivery. It depends on an undocumented API that may change or stop working at any time.
-- Recent searches are stored only in your browser and never leave your device.
+- Recent searches and the theme choice are stored only in your browser and never leave your device.
