@@ -50,11 +50,31 @@
     </section>
 
     <main class="result" id="result" aria-live="polite"></main>
-
-    <footer class="footer">
-      <p>An unofficial tracker for Delhivery shipments.</p>
-    </footer>
   </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-main">
+        <div>
+          <p class="footer-line">No OTP was harmed in the making of this tracker.</p>
+          <p class="footer-text">No phone number, no app download, no ads. Just where your parcel is, which apparently was too much to ask. The data comes straight from Delhivery's own tracking API, which is kind enough to answer anyone who asks politely.</p>
+        </div>
+        <button class="footer-action" type="button" id="track-another">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Track another parcel
+        </button>
+      </div>
+
+      <div class="footer-meta">
+        <span class="footer-brand">
+          <img src="assets/images/milestone.svg" alt="" width="12" height="16">
+          Parcel tracker
+        </span>
+        <p>Unofficial. Not affiliated with Delhivery, who would probably like a word.</p>
+        <p class="footer-year">&copy; 2026</p>
+      </div>
+    </div>
+  </footer>
 
   <noscript>
     <p class="noscript">This tracker needs JavaScript to look up shipments.</p>

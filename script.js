@@ -14,6 +14,7 @@ const el = {
   recentList: document.querySelector("#recent-list"),
   clearRecent: document.querySelector("#recent-clear"),
   themeToggle: document.querySelector("#theme-toggle"),
+  trackAnother: document.querySelector("#track-another"),
   result: document.querySelector("#result"),
 };
 
@@ -122,6 +123,12 @@ el.recentList.addEventListener("click", (event) => {
 
   if (button.dataset.action === "open") track(awb);
   if (button.dataset.action === "remove") removeWithAnimation(listItem, awb);
+});
+
+el.trackAnother.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  el.input.focus({ preventScroll: true });
+  el.input.select();
 });
 
 el.clearRecent.addEventListener("click", () => {

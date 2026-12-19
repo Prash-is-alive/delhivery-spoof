@@ -121,7 +121,11 @@ button, input { font: inherit; color: inherit; }
 
 .muted { margin: 0; color: var(--text-2); }
 
+body { display: flex; flex-direction: column; min-height: 100dvh; }
+
 .page {
+  flex: 1;
+  width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: var(--space-4) var(--space-4) var(--space-7);
@@ -599,14 +603,96 @@ button, input { font: inherit; color: inherit; }
    Footer
    ========================================================================== */
 
+/* A full-width band of road-marking yellow, the same in both themes */
 .footer {
+  --footer-ink: #1E2327;
+  --footer-ink-2: #5A4500;
+  --footer-line: rgba(30, 35, 39, 0.18);
   margin-top: var(--space-9);
+  background: var(--yellow);
+  color: var(--footer-ink);
+}
+.footer ::selection { background: var(--footer-ink); color: var(--yellow); }
+.footer :focus-visible { outline-color: var(--footer-ink); }
+
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-5);
+}
+
+.footer-main { display: grid; gap: var(--space-5); }
+
+.footer-line {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.footer-text {
+  max-width: 56ch;
+  margin: var(--space-4) 0 0;
+  color: var(--footer-ink-2);
+  line-height: 1.65;
+}
+
+.footer-action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--footer-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s ease;
+}
+.footer-action svg {
+  width: 14px;
+  height: 14px;
+  margin-bottom: 3px;
+  transition: transform 0.2s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-action:hover { text-decoration-color: currentColor; }
+  .footer-action:hover svg { transform: translateY(-2px); }
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-8);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
-  color: var(--text-2);
+  border-top: 1px solid var(--footer-line);
+  color: var(--footer-ink-2);
   font-size: var(--text-sm);
 }
-.footer p { margin: 0; }
+.footer-meta p { margin: 0; }
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  gap: 6px;
+  color: var(--footer-ink);
+  font-weight: 700;
+}
+
+@media (min-width: 960px) {
+  .footer-main { grid-template-columns: 1fr auto; align-items: end; gap: var(--space-8); }
+  .footer-meta .footer-year { margin-left: auto; }
+}
 
 /* ==========================================================================
    Loading skeleton
@@ -662,6 +748,7 @@ button, input { font: inherit; color: inherit; }
    ========================================================================== */
 
 @media (min-width: 640px) {
+  .footer-inner { padding-inline: var(--space-6); }
   .page { padding: var(--space-5) var(--space-6) var(--space-7); }
   .sign { padding: var(--space-6); }
   .stop-label { max-width: 180px; }
