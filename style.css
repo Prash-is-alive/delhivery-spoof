@@ -357,6 +357,7 @@ body { display: flex; flex-direction: column; min-height: 100dvh; }
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .sign-slot { margin: var(--space-3) 0 0; color: var(--green-ink); font-size: var(--text-lg); line-height: 1.25; }
 
@@ -756,7 +757,7 @@ body { display: flex; flex-direction: column; min-height: 100dvh; }
 
 @media (min-width: 960px) {
   .sign {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, auto);
     align-items: end;
     gap: var(--space-7);
     padding: var(--space-7);
@@ -765,6 +766,7 @@ body { display: flex; flex-direction: column; min-height: 100dvh; }
   .sign-eta { padding-top: 0; border-top: 0; text-align: right; }
   .sign--skeleton .sign-eta { display: grid; justify-items: end; }
   .sign-city { font-size: 2.25rem; }
+  .sign-headline { font-size: clamp(3rem, 6vw, 5.25rem); }
   .gantry-posts { height: 36px; }
 
   .columns { grid-template-columns: 7fr 5fr; gap: var(--space-8); }

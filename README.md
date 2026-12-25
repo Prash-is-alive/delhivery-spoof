@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no dependencies.
 - Expected delivery date and current status, shown on a road-sign style header
 - Journey view: the route from the first scan to your PIN code, with the truck's current position
 - Timeline of every scan, newest first
+- Return pickups (`currentFlow: "Reverse"`): pickup wording, free-text dates like "Pickup Today", and addresses with only a PIN code
 - Shipment details with a one-click copy for the waybill number
 - Recent searches saved in your browser (localStorage); remove one or clear them all
 - Dark mode by default, with a toggle that remembers your choice

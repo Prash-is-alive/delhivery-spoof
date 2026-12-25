@@ -18,12 +18,16 @@ const STATUSES = {
   LOST:             { word: "Marked as lost", tone: "alert" },
 };
 
+const isReturnFlow = (shipment) => lower(shipment.currentFlow) === "reverse";
+
 function describeStatus(shipment) {
   const code = shipment.status?.status;
   const known = STATUSES[code];
+  // For return pickups, "instructions" ("Out for pickup") is more precise than hqStatus ("Dispatched").
+  const fallback = isReturnFlow(shipment) ? shipment.status?.instructions : shipment.hqStatus;
   return {
     code,
-    word: known?.word || sentenceCase(shipment.hqStatus || code) || "Status unknown",
+    word: known?.word || sentenceCase(fallback || code) || "Status unknown",
     tone: known?.tone || "go",
     instruction: sentenceCase(shipment.status?.instructions),
     updatedAt: parseTimestamp(shipment.status?.statusDateTime),
@@ -70,7 +74,7 @@ function buildTimeline(states, scans) {
 }
 
 // Stops along the road: first scan, latest scan, next facility, destination.
-function buildJourney(shipment, scans, delivered) {
+function buildJourney(shipment, scans, delivered, isReturn) {
   const address = shipment.addressInfo || {};
   const stops = [];
   const addStop = (name, note, state) => {
@@ -92,8 +96,10 @@ function buildJourney(shipment, scans, delivered) {
     }
   }
 
-  const destination = address.city ? [address.city, address.pincode].filter(Boolean).join(" ") : "Destination";
-  addStop(destination, "Your address", delivered ? "destination-reached" : "destination");
+  const destination = address.city
+    ? [address.city, address.pincode].filter(Boolean).join(" ")
+    : address.pincode ? `PIN ${address.pincode}` : "Your address";
+  addStop(destination, isReturn ? "Pickup address" : "Your address", delivered ? "destination-reached" : "destination");
 
   const count = stops.length;
   stops.forEach((stop, i) => { stop.x = count === 1 ? 100 : (i / (count - 1)) * 100; });
@@ -110,7 +116,7 @@ function buildJourney(shipment, scans, delivered) {
   return { stops, truckX };
 }
 
-function buildHeadline(status, eta) {
+function buildHeadline(status, eta, isReturn) {
   if (status.code === "DELIVERED") {
     const at = status.updatedAt;
     return { title: at ? `Delivered ${shortDate(at)}` : "Delivered", slot: at ? `At ${clockTime(at)}` : "" };
@@ -118,20 +124,27 @@ function buildHeadline(status, eta) {
   if (status.tone === "alert") {
     return { title: status.word, slot: eta ? `Was due ${eta.label}` : "" };
   }
-  if (eta) {
-    return { title: `Arrives ${eta.label}`, slot: eta.slot ? `In the ${lower(eta.slot)}` : "" };
+  const flowNote = isReturn ? "Return shipment" : "";
+  // eta.date is null when the API sends free text such as "Pickup Today"
+  if (eta && !eta.date) {
+    return { title: sentenceCase(eta.label), slot: flowNote || status.word };
   }
-  return { title: status.word, slot: "Delivery date not confirmed yet" };
+  if (eta) {
+    const verb = isReturn ? "Pickup" : "Arrives";
+    return { title: `${verb} ${eta.label}`, slot: eta.slot ? `In the ${lower(eta.slot)}` : flowNote };
+  }
+  return { title: status.word, slot: flowNote || "Delivery date not confirmed yet" };
 }
 
-function buildDetails(shipment, status, delivered) {
+function buildDetails(shipment, status, delivered, isReturn) {
   const address = shipment.addressInfo || {};
-  const service = [shipment.productType, lower(shipment.currentFlow), shipment.isInternational && "international"];
+  const service = [shipment.productType, isReturn && "return pickup", shipment.isInternational && "international"];
+  const expected = shipment.deliveryDate || sentenceCase(shipment.deliveryDate_v1);
   return [
     { label: "Waybill", value: shipment.awb, copyable: true },
     shipment.referenceNo && { label: "Order reference", value: shipment.referenceNo },
-    { label: "Destination", value: [[address.city, address.state].filter(Boolean).join(", "), address.pincode].filter(Boolean).join(" ") },
-    !delivered && shipment.deliveryDate && { label: "Expected", value: shipment.deliveryDate },
+    { label: isReturn ? "Pickup address" : "Destination", value: [[address.city, address.state].filter(Boolean).join(", "), address.pincode].filter(Boolean).join(" ") },
+    !delivered && expected && { label: "Expected", value: expected },
     status.updatedAt && { label: "Last update", value: capitalize(relativeDateTime(status.updatedAt)) },
     { label: "Service", value: service.filter(Boolean).join(", ") },
     typeof shipment.canUpdateAddress === "boolean" && {
@@ -144,6 +157,7 @@ function buildDetails(shipment, status, delivered) {
 export function toShipmentModel(shipment) {
   const status = describeStatus(shipment);
   const delivered = status.code === "DELIVERED";
+  const isReturn = isReturnFlow(shipment);
   const address = shipment.addressInfo || {};
   const eta = parseDeliveryDate(shipment.deliveryDate) ||
     (shipment.deliveryDate_v1 ? { label: shipment.deliveryDate_v1, slot: "" } : null);
@@ -154,13 +168,13 @@ export function toShipmentModel(shipment) {
     awb: shipment.awb,
     status,
     destination: {
-      name: address.city || "Your address",
+      name: address.city || (isReturn ? "Pickup from you" : "Your address"),
       detail: [address.state, address.pincode].filter(Boolean).join(" "),
     },
-    headline: buildHeadline(status, eta),
-    journey: buildJourney(shipment, scans, delivered),
+    headline: buildHeadline(status, eta, isReturn),
+    journey: buildJourney(shipment, scans, delivered, isReturn),
     timeline: buildTimeline(states, scans),
-    details: buildDetails(shipment, status, delivered),
-    summary: [address.city, lower(status.word)].filter(Boolean).join(", "),
+    details: buildDetails(shipment, status, delivered, isReturn),
+    summary: [address.city || address.pincode, lower(status.word)].filter(Boolean).join(", "),
   };
 }
